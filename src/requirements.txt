@@ -1,0 +1,6 @@
+InstructorEmbedding
+langchain
+streamlit
+python-dotenv
+sentence-transformers
+transformers
