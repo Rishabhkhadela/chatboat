@@ -9,11 +9,9 @@ import os
 
 from dotenv import load_dotenv
 
-load_dotenv()  # take environment variables from .env (especially openai api key)
+load_dotenv() 
 
-# Create Google Palm LLM model
 llm = GooglePalm(google_api_key=os.environ["GOOGLE_API_KEY"], temperature=0.1)
-# # Initialize instructor embeddings using the Hugging Face model
 instructor_embeddings = HuggingFaceInstructEmbeddings(
     model_name="hkunlp/instructor-large"
 )
@@ -21,22 +19,18 @@ vectordb_file_path = "faiss_index"
 
 
 def create_vector_db():
-    # Load data from FAQ sheet
+    
     loader = CSVLoader(file_path="dataset.csv", source_column="prompt")
     data = loader.load()
 
-    # Create a FAISS instance for vector database from 'data'
     vectordb = FAISS.from_documents(documents=data, embedding=instructor_embeddings)
 
-    # Save vector database locally
     vectordb.save_local(vectordb_file_path)
 
 
 def get_qa_chain():
-    # Load the vector database from the local folder
-    vectordb = FAISS.load_local(vectordb_file_path, instructor_embeddings, allow_dangerous_deserialization=True)
 
-    # Create a retriever for querying the vector database
+    vectordb = FAISS.load_local(vectordb_file_path, instructor_embeddings, allow_dangerous_deserialization=True)
     retriever = vectordb.as_retriever(score_threshold=0.7)
 
     prompt_template = """Given the following context and a question, generate an answer based on this context only.
